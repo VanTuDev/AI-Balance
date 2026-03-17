@@ -176,6 +176,23 @@ function Avatar({ role }: { role: 'user' | 'bot' }) {
 
 function ChatBubble({ message }: { message: ChatMessage }) {
   const isUser = message.role === 'user'
+  const isDark =
+    typeof window !== 'undefined' &&
+    window.matchMedia &&
+    window.matchMedia('(prefers-color-scheme: dark)').matches
+
+  const renderLine = (line: string) => {
+    // Chỉ render **bold** ở chế độ sáng
+    if (isDark) return line
+
+    const parts = line.split('**')
+    if (parts.length === 1) return line
+
+    return parts.map((part, idx) =>
+      idx % 2 === 1 ? <strong key={idx}>{part}</strong> : <span key={idx}>{part}</span>
+    )
+  }
+
   return (
     <div className={`flex items-start gap-2 ${isUser ? 'flex-row-reverse' : ''}`}>
       <Avatar role={message.role} />
@@ -189,7 +206,7 @@ function ChatBubble({ message }: { message: ChatMessage }) {
         {/* Render xuống dòng khi có \n */}
         {message.content.split('\n').map((line, i) => (
           <span key={i}>
-            {line}
+            {renderLine(line)}
             {i < message.content.split('\n').length - 1 && <br />}
           </span>
         ))}

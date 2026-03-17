@@ -85,7 +85,7 @@ export function TodoPage({ state, onToggle, onReset, onNavigate }: TodoPageProps
                 </p>
 
                 {/* Tag */}
-                <Badge bg={tag.bg} color={tag.color}>
+                <Badge bg={tag.bg} color={tag.text}>
                   {tag.label}
                 </Badge>
               </div>
