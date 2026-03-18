@@ -6,7 +6,7 @@
 // ============================================================
 
 import { useState, useEffect, useCallback } from 'react'
-import type { AppState, QuizAnswer, ChatMessage } from '@/types'
+import type { AppState, QuizAnswer, ChatMessage, Todo } from '@/types'
 import { getDefaultState, loadState, saveState, computeLevel } from '@/lib/storage'
 import { DEFAULT_TODOS, QUIZ_QUESTIONS } from '@/lib/constants'
 
@@ -70,6 +70,23 @@ export function useAppState() {
 
   // ---------- Todo actions ----------
 
+  /** Thêm 1 todo mới (persist qua localStorage) */
+  const addTodo = useCallback((text: string, tag: Todo['tag']) => {
+    const trimmed = text.trim()
+    if (!trimmed) return
+
+    setState((prev) => {
+      const nextId = prev.todos.reduce((max, t) => Math.max(max, t.id), 0) + 1
+      const todos: Todo[] = [
+        ...prev.todos,
+        { id: nextId, text: trimmed, tag, done: false },
+      ]
+      const next = { ...prev, todos }
+      next.level = computeLevel(next)
+      return next
+    })
+  }, [])
+
   /** Toggle trạng thái done của 1 todo item */
   const toggleTodo = useCallback((id: number) => {
     setState((prev) => {
@@ -126,6 +143,7 @@ export function useAppState() {
     finishQuiz,
     resetQuiz,
     // Todo
+    addTodo,
     toggleTodo,
     resetTodos,
     // Chat

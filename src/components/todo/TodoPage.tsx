@@ -4,19 +4,21 @@
 // màu sắc, cho phép đánh dấu hoàn thành, reset tất cả.
 // ============================================================
 
-import type { AppState } from '@/types'
+import { useMemo, useState } from 'react'
+import type { AppState, Todo } from '@/types'
 import { TAG_CONFIG } from '@/lib/constants'
 import { Card, CardTitle, Badge, ProgressBar, StatusBanner, Button } from '../ui'
 import type { TabKey } from '../ui/Navbar'
 
 interface TodoPageProps {
   state: AppState
+  onAdd: (text: string, tag: Todo['tag']) => void
   onToggle: (id: number) => void
   onReset: () => void
   onNavigate: (tab: TabKey) => void
 }
 
-export function TodoPage({ state, onToggle, onReset, onNavigate }: TodoPageProps) {
+export function TodoPage({ state, onAdd, onToggle, onReset, onNavigate }: TodoPageProps) {
   const todos     = state.todos
   const doneCount = todos.filter((t) => t.done).length
   const total     = todos.length
@@ -25,6 +27,17 @@ export function TodoPage({ state, onToggle, onReset, onNavigate }: TodoPageProps
 
   const progressColor =
     pct >= 70 ? '#1D9E75' : pct >= 40 ? '#EF9F27' : '#E24B4A'
+
+  const [newText, setNewText] = useState('')
+  const [newTag, setNewTag] = useState<Todo['tag']>('study')
+
+  const canAdd = useMemo(() => Boolean(newText.trim()), [newText])
+
+  const submitAdd = () => {
+    if (!canAdd) return
+    onAdd(newText, newTag)
+    setNewText('')
+  }
 
   return (
     <div>
@@ -56,6 +69,38 @@ export function TodoPage({ state, onToggle, onReset, onNavigate }: TodoPageProps
           </span>
         </div>
         <ProgressBar value={pct} color={progressColor} />
+
+        {/* Thêm nhiệm vụ */}
+        <div className="mt-4 p-3 rounded-xl bg-gray-50 border border-gray-100">
+          <p className="text-[11px] font-semibold tracking-widest text-gray-400 uppercase mb-2">
+            Thêm nhiệm vụ
+          </p>
+          <div className="flex flex-col sm:flex-row gap-2">
+            <input
+              value={newText}
+              onChange={(e) => setNewText(e.target.value)}
+              placeholder="Ví dụ: Đọc 10 trang sách..."
+              className="flex-1 px-3 py-2 text-sm border border-gray-200 rounded-lg outline-none focus:border-teal-400 bg-white text-gray-800 placeholder-gray-400"
+            />
+            <select
+              value={newTag}
+              onChange={(e) => setNewTag(e.target.value as Todo['tag'])}
+              className="px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white text-gray-700 outline-none focus:border-teal-400"
+            >
+              {Object.entries(TAG_CONFIG).map(([key, cfg]) => (
+                <option key={key} value={key}>
+                  {cfg.label}
+                </option>
+              ))}
+            </select>
+            <Button variant="primary" disabled={!canAdd} onClick={submitAdd}>
+              Thêm
+            </Button>
+          </div>
+          <p className="text-[11px] text-gray-400 mt-2">
+            Nhiệm vụ sẽ được lưu và vẫn tick được sau khi reload.
+          </p>
+        </div>
 
         {/* Danh sách todos */}
         <div className="mt-4 divide-y divide-gray-50">
