@@ -95,9 +95,7 @@ export function AuthGate() {
           <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mt-2">
             Đăng nhập để vào ngay
           </h1>
-          <p className="text-sm text-gray-500 mt-2">
-            Đây là giao diện mock. Không cần backend, bấm là vào.
-          </p>
+        
         </div>
 
         <div className="max-w-md mx-auto">
@@ -158,9 +156,7 @@ export function AuthGate() {
                 placeholder="••••••••"
                 className="w-full px-3 py-2 rounded-lg border border-gray-200 outline-none focus:border-teal-400"
               />
-              <p className="text-[11px] text-gray-400 mt-2">
-                Mock thôi: mật khẩu không được gửi đi đâu.
-              </p>
+           
             </div>
 
             <Button
